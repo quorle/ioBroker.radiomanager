@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-const socket=window.io();
+const socket=typeof window.io === 'function' ? window.io() : typeof window.io?.connect === 'function' ? window.io.connect() : window.io;
+if (!socket || typeof socket.emit !== 'function' || typeof socket.on !== 'function') throw new Error('Unsupported admin socket interface');
 const tr={de:{device:'Gerät',search:'Sender suchen',play:'Abspielen',stop:'Stoppen',favorites:'Favoriten',recent:'Verlauf',volume:'Lautstärke',sleep:'Sleep-Timer (Minuten)',alarms:'Weckzeiten (JSON)',save:'Speichern',enabled:'Aktiv',name:'Anzeigename',theme:'Design',error:'Fehler'},en:{device:'Device',search:'Search stations',play:'Play',stop:'Stop',favorites:'Favorites',recent:'Recent requests',volume:'Volume',sleep:'Sleep timer (minutes)',alarms:'Alarms (JSON)',save:'Save',enabled:'Enabled',name:'Display name',theme:'Theme',error:'Error'}};
 const parse=(v,f=[])=>{try{return JSON.parse(v)}catch{return f}};
 const rpc=(event,...args)=>new Promise((resolve,reject)=>socket.emit(event,...args,(err,data)=>err?reject(Error(String(err))):resolve(data)));
