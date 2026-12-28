@@ -29,7 +29,8 @@
     "connectionType": "cloud",
     "dataSource": "push",
     "adminUI": {
-      "config": "json"
+      "config": "json",
+      "tab": "html"
     },
     "dependencies": [
       {
@@ -46,6 +47,14 @@
         "en": "Initial development version",
         "de": "Erste Entwicklungsversion"
       }
+    },
+    "adminTab": {
+      "name": {
+        "en": "RadioManager",
+        "de": "RadioManager"
+      },
+      "singleton": true,
+      "link": "tab.html"
     }
   },
   "native": {
