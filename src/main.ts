@@ -131,9 +131,10 @@ class RadioManager extends utils.Adapter {
                     if(value>0) this.sleep.set(root,setTimeout(()=>{this.sleep.delete(root);void this.command(this.namespace+'.'+base+'.stop',true).then(()=>this.setStateAsync(base+'.sleepMinutes',{val:0,ack:true})).catch(e=>this.log.warn(String(e)));},value*60000));
                 } else if(local.endsWith('.station')) {
                     if(typeof value!=='string'||!value.trim()||value.length>200) throw new Error('Invalid station name');
-                    await this.setForeignStateAsync(root+'.Music-Provider.TuneIn',{val:value.trim(),ack:false});
+                    const station=value.trim();
+                    await this.setForeignStateAsync(root+'.Music-Provider.TuneIn',{val:station,ack:false});
                     const recent=JSON.parse(String((await this.getStateAsync('recent'))?.val||'[]')) as string[];
-                    await this.setStateAsync('recent',{val:JSON.stringify([value.trim(),...recent.filter(x=>x!==value.trim())].slice(0,30)),ack:true});
+                    await this.setStateAsync('recent',{val:JSON.stringify([station,...recent.filter(x=>x!==station)].slice(0,30)),ack:true});
                 } else if(value===true) {
                     await this.setForeignStateAsync(root+'.Player.controlStop',{val:true,ack:false});
                 }
