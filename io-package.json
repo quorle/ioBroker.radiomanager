@@ -53,8 +53,7 @@
         "en": "RadioManager",
         "de": "RadioManager"
       },
-      "singleton": true,
-      "link": "tab.html"
+      "singleton": true
     }
   },
   "native": {
