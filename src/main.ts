@@ -18,7 +18,7 @@ class RadioDeviceManagement extends DeviceManagement<RadioManager> {
                     id: 'stop', icon: 'stop', title: 'Stop',
                     handler: async () => {
                         await this.adapter.setStateAsync(device.id + '.stop', {val:true,ack:false});
-                        return {refresh: false as const};
+                        return {};
                     }
                 }]
             });
