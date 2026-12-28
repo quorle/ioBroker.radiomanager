@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "radiomanager",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "titleLang": {
       "en": "Radio Manager",
       "de": "RadioManager"
@@ -46,6 +46,10 @@
       "0.1.0": {
         "en": "Initial development version",
         "de": "Erste Entwicklungsversion"
+      },
+      "0.2.0": {
+        "de": "Neue Material-UI-Oberfläche und Wiedergabeinformationen",
+        "en": "New Material UI dashboard and playback metadata"
       }
     },
     "adminTab": {
