@@ -1,0 +1,36 @@
+{
+  "name": "iobroker.radiomanager",
+  "version": "0.3.0",
+  "description": "Radio management with Alexa2 and Radio Browser",
+  "author": "quorle",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/quorle/ioBroker.radiomanager.git"
+  },
+  "bugs": {
+    "url": "https://github.com/quorle/ioBroker.radiomanager/issues"
+  },
+  "homepage": "https://github.com/quorle/ioBroker.radiomanager",
+  "keywords": [
+    "iobroker",
+    "radio",
+    "alexa",
+    "tunein"
+  ],
+  "main": "build/main.js",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "@iobroker/adapter-core": "^3.3.2",
+    "@iobroker/dm-utils": "^3.3.0"
+  },
+  "files": [
+    "build/",
+    "admin/",
+    "io-package.json",
+    "README.md",
+    "LICENSE"
+  ]
+}

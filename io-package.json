@@ -1,0 +1,79 @@
+{
+  "common": {
+    "name": "radiomanager",
+    "version": "0.3.0",
+    "titleLang": {
+      "en": "Radio Manager",
+      "de": "RadioManager"
+    },
+    "desc": {
+      "en": "Radio management with Alexa2",
+      "de": "Radioverwaltung mit Alexa2"
+    },
+    "authors": [
+      "quorle"
+    ],
+    "license": "MIT",
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free"
+    },
+    "platform": "Javascript/Node.js",
+    "mode": "daemon",
+    "type": "multimedia",
+    "icon": "radiomanager.svg",
+    "extIcon": "https://raw.githubusercontent.com/quorle/ioBroker.radiomanager/main/admin/radiomanager.svg",
+    "readme": "https://github.com/quorle/ioBroker.radiomanager/blob/main/README.md",
+    "enabled": false,
+    "compact": true,
+    "connectionType": "cloud",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "json",
+      "tab": "html"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=7.2.5"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=8.1.0"
+      }
+    ],
+    "news": {
+      "0.1.0": {
+        "en": "Initial development version",
+        "de": "Erste Entwicklungsversion"
+      },
+      "0.2.0": {
+        "de": "Neue Material-UI-Oberfläche und Wiedergabeinformationen",
+        "en": "New Material UI dashboard and playback metadata"
+      },
+      "0.2.1": {
+        "de": "Vorkompilierte Installationspakete ohne Build auf dem Zielsystem",
+        "en": "Prebuilt installation packages without target-side build"
+      },
+      "0.3.0": {
+        "de": "Native Konfig-Manager-Integration",
+        "en": "Native device manager integration"
+      }
+    },
+    "adminTab": {
+      "name": {
+        "en": "RadioManager",
+        "de": "RadioManager"
+      },
+      "singleton": true
+    },
+    "supportedMessages": {
+      "deviceManager": true
+    }
+  },
+  "native": {
+    "country": "DE",
+    "experimentalMultiroom": false
+  },
+  "instanceObjects": []
+}
