@@ -12,6 +12,7 @@ class RadioManager extends utils.Adapter {
         super({...options, name:'radiomanager'});
         this.on('ready', () => void this.ready().catch(e => this.log.error(String(e))));
         this.on('stateChange', (id, state) => {
+            if (id.startsWith('alexa2.')) { if (state?.ack) void this.refresh().catch(e=>this.log.warn(String(e))); return; }
             if (state && !state.ack) void this.command(id, state.val).catch(e => this.log.error(String(e)));
         });
         this.on('unload', callback => { if(this.timer) clearInterval(this.timer); callback(); });
@@ -28,6 +29,7 @@ class RadioManager extends utils.Adapter {
         await this.field('recent','string','json');
         for(const key of ['favorites','recent']) if(!(await this.getStateAsync(key))?.val) await this.setStateAsync(key,{val:'[]',ack:true});
         await this.subscribeStatesAsync('*');
+        for (const key of ['currentTitle','currentArtist','currentAlbum','mainArtUrl','miniArtUrl','currentState','providerName']) await this.subscribeForeignStatesAsync('alexa2.*.Echo-Devices.*.Player.'+key);
         await this.refresh();
         this.timer=setInterval(()=>void this.refresh().catch(e=>this.log.warn(String(e))),15000);
     }
@@ -44,7 +46,7 @@ class RadioManager extends utils.Adapter {
                 const name=String(await read('Info.name')??root);
                 const group=await read('Info.isMultiroomDevice')===true;
                 await this.setObjectNotExistsAsync(base,{type:'channel',common:{name},native:{root}});
-                for(const key of ['name','station','title','provider','error']) await this.field(base+'.'+key,'string','text',key==='station');
+                for(const key of ['name','station','title','provider','error','artist','album','artwork']) await this.field(base+'.'+key,'string','text',key==='station');
                 for(const key of ['group','playing','reachable','stop']) await this.field(base+'.'+key,'boolean',key==='stop'?'button':'indicator',key==='stop');
                 await this.field(base+'.enabled','boolean','switch.enable',true);
                 await this.field(base+'.displayName','string','text',true);
@@ -65,7 +67,7 @@ class RadioManager extends utils.Adapter {
                 if(typeof volume==='number') await this.setStateChangedAsync(base+'.volume',{val:volume,ack:true});
                 const reachable=await read('Player.reachable')===true;
                 const provider=String(await read('Player.providerName')??'');
-                const values={name,group,reachable,provider,title:String(await read('Player.currentTitle')??''),playing:isTuneIn(provider)&&await read('Player.currentState')===true};
+                const values={name,group,reachable,provider,artist:String(await read('Player.currentArtist')??''),album:String(await read('Player.currentAlbum')??''),artwork:String(await read('Player.mainArtUrl')||await read('Player.miniArtUrl')||''),title:String(await read('Player.currentTitle')??''),playing:isTuneIn(provider)&&await read('Player.currentState')===true};
                 for(const [key,val] of Object.entries(values)) await this.setStateChangedAsync(base+'.'+key,{val,ack:true});
                 const now=new Date();
                 const minute=now.toISOString().slice(0,16);
