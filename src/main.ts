@@ -5,13 +5,14 @@ class RadioManager extends utils.Adapter {
     private roots = new Set<string>();
     private timer?: ReturnType<typeof setInterval>;
     private busy = false;
+    private sleep = new Map<string, ReturnType<typeof setTimeout>>();
     constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({...options, name:'radiomanager'});
         this.on('ready', () => void this.ready().catch(e => this.log.error(String(e))));
         this.on('stateChange', (id, state) => {
             if (state && !state.ack) void this.command(id, state.val).catch(e => this.log.error(String(e)));
         });
-        this.on('unload', callback => { if(this.timer) clearInterval(this.timer); callback(); });
+        this.on('unload', callback => { if(this.timer) clearInterval(this.timer); for(const t of this.sleep.values()) clearTimeout(t); callback(); });
     }
     private async field(id:string, type:'string'|'boolean'|'number', role:string, write=false) {
         await this.setObjectNotExistsAsync(id,{type:'state',common:{name:id.split('.').pop()!,type,role,read:true,write},native:{}});
@@ -21,6 +22,9 @@ class RadioManager extends utils.Adapter {
         await this.field('catalog.query','string','text',true);
         await this.field('catalog.results','string','json');
         await this.field('catalog.error','string','text');
+        await this.field('favorites','string','json',true);
+        await this.field('recent','string','json');
+        for(const key of ['favorites','recent']) if(!(await this.getStateAsync(key))?.val) await this.setStateAsync(key,{val:'[]',ack:true});
         await this.subscribeStatesAsync('*');
         await this.refresh();
         this.timer=setInterval(()=>void this.refresh().catch(e=>this.log.warn(String(e))),15000);
@@ -40,6 +44,10 @@ class RadioManager extends utils.Adapter {
                 await this.setObjectNotExistsAsync(base,{type:'channel',common:{name},native:{root}});
                 for(const key of ['name','station','title','provider','error']) await this.field(base+'.'+key,'string','text',key==='station');
                 for(const key of ['group','playing','reachable','stop']) await this.field(base+'.'+key,'boolean',key==='stop'?'button':'indicator',key==='stop');
+                await this.field(base+'.volume','number','level.volume',true);
+                await this.field(base+'.sleepMinutes','number','level',true);
+                const volume=await read('Player.volume');
+                if(typeof volume==='number') await this.setStateChangedAsync(base+'.volume',{val:volume,ack:true});
                 const reachable=await read('Player.reachable')===true;
                 const provider=String(await read('Player.providerName')??'');
                 const values={name,group,reachable,provider,title:String(await read('Player.currentTitle')??''),playing:isTuneIn(provider)&&await read('Player.currentState')===true};
@@ -52,6 +60,14 @@ class RadioManager extends utils.Adapter {
     }
     private async command(id:string,value:ioBroker.StateValue) {
         const local=id.slice(this.namespace.length+1);
+        if(local==='favorites') {
+            try {
+                const list=JSON.parse(String(value));
+                if(!Array.isArray(list)||list.length>200||!list.every(x=>typeof x==='string'&&x.trim()&&x.length<=200)) throw new Error('Invalid favorites');
+                await this.setStateAsync(local,{val:JSON.stringify([...new Set(list)]),ack:true});
+            } catch(e) {await this.setStateAsync('catalog.error',{val:String(e),ack:true});}
+            return;
+        }
         if(local==='catalog.query' && typeof value==='string') {
             await this.setStateAsync(local,{val:value,ack:true});
             try {
@@ -73,13 +89,23 @@ class RadioManager extends utils.Adapter {
         }
         for(const root of this.roots) {
             const base='devices.'+root.replace(/\./g,'_');
-            if(local!==base+'.station' && local!==base+'.stop') continue;
+            if(!['station','stop','volume','sleepMinutes'].some(k=>local===base+'.'+k)) continue;
             try {
                 const group=(await this.getForeignStateAsync(root+'.Info.isMultiroomDevice'))?.val===true;
                 if(group && !this.config.experimentalMultiroom) throw new Error('Multiroom control is experimental and disabled');
-                if(local.endsWith('.station')) {
+                if(local.endsWith('.volume')) {
+                    if(typeof value!=='number'||!Number.isFinite(value)||value<0||value>100) throw new Error('Volume must be 0–100');
+                    await this.setForeignStateAsync(root+'.Player.volume',{val:Math.round(value),ack:false});
+                } else if(local.endsWith('.sleepMinutes')) {
+                    if(typeof value!=='number'||!Number.isFinite(value)||value<0||value>1440) throw new Error('Sleep timer must be 0–1440 minutes');
+                    const old=this.sleep.get(root); if(old) clearTimeout(old);
+                    this.sleep.delete(root);
+                    if(value>0) this.sleep.set(root,setTimeout(()=>{this.sleep.delete(root);void this.command(this.namespace+'.'+base+'.stop',true).then(()=>this.setStateAsync(base+'.sleepMinutes',{val:0,ack:true})).catch(e=>this.log.warn(String(e)));},value*60000));
+                } else if(local.endsWith('.station')) {
                     if(typeof value!=='string'||!value.trim()||value.length>200) throw new Error('Invalid station name');
                     await this.setForeignStateAsync(root+'.Music-Provider.TuneIn',{val:value.trim(),ack:false});
+                    const recent=JSON.parse(String((await this.getStateAsync('recent'))?.val||'[]')) as string[];
+                    await this.setStateAsync('recent',{val:JSON.stringify([value.trim(),...recent.filter(x=>x!==value.trim())].slice(0,30)),ack:true});
                 } else if(value===true) {
                     await this.setForeignStateAsync(root+'.Player.controlStop',{val:true,ack:false});
                 }
