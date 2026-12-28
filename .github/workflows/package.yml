@@ -1,0 +1,40 @@
+name: Build and verify installable package
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run lint
+      - run: npm run test:integration
+      - run: |
+          mkdir -p dist
+          npm pack --pack-destination dist
+          tar -tzf dist/*.tgz | grep -Fx package/build/main.js
+          tar -tzf dist/*.tgz | grep -Fx package/admin/ui.js
+      - name: Verify production install in constrained container
+        run: |
+          docker run --rm --cpus=2 --memory=1g --memory-swap=1g -v "$PWD/dist:/packages:ro" node:22-bookworm-slim sh -ec '
+            mkdir /app && cd /app
+            npm init -y >/dev/null
+            npm install --omit=dev --no-audit --no-fund /packages/*.tgz
+            test -f node_modules/iobroker.radiomanager/build/main.js
+            test -f node_modules/iobroker.radiomanager/admin/ui.js
+            node --check node_modules/iobroker.radiomanager/build/main.js
+            npm ls --omit=dev
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radiomanager-install-package
+          path: dist/*.tgz
+          if-no-files-found: error
