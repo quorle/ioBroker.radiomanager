@@ -18,7 +18,7 @@ class RadioDeviceManagement extends DeviceManagement<RadioManager> {
                     id: 'stop', icon: 'stop', title: 'Stop',
                     handler: async () => {
                         await this.adapter.setStateAsync(device.id + '.stop', {val:true,ack:false});
-                        return {refresh: false};
+                        return {refresh: false as const};
                     }
                 }]
             });
@@ -31,9 +31,9 @@ class RadioDeviceManagement extends DeviceManagement<RadioManager> {
         return {
             id,
             schema: {type: 'panel' as const, items: {
-                title: {type:'staticText' as const, text: await read('title'), sm:12},
-                artist: {type:'staticText' as const, text: await read('artist'), sm:12},
-                provider: {type:'staticText' as const, text: await read('provider'), sm:12}
+                title: {type:'staticText' as const, text: await read('title'), sm:12 as const},
+                artist: {type:'staticText' as const, text: await read('artist'), sm:12 as const},
+                provider: {type:'staticText' as const, text: await read('provider'), sm:12 as const}
             }}
         };
     }
