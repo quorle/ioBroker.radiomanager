@@ -1,10 +1,13 @@
 import * as utils from '@iobroker/adapter-core';
 import { deviceRoot, isTuneIn } from './discovery';
 
+import { parseAlarms, dueAlarms } from './schedule';
+
 class RadioManager extends utils.Adapter {
     private roots = new Set<string>();
     private timer?: ReturnType<typeof setInterval>;
     private busy = false;
+    private alarmMinute = new Map<string,string>();
     private sleep = new Map<string, ReturnType<typeof setTimeout>>();
     constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({...options, name:'radiomanager'});
@@ -44,6 +47,12 @@ class RadioManager extends utils.Adapter {
                 await this.setObjectNotExistsAsync(base,{type:'channel',common:{name},native:{root}});
                 for(const key of ['name','station','title','provider','error']) await this.field(base+'.'+key,'string','text',key==='station');
                 for(const key of ['group','playing','reachable','stop']) await this.field(base+'.'+key,'boolean',key==='stop'?'button':'indicator',key==='stop');
+                await this.field(base+'.enabled','boolean','switch.enable',true);
+                await this.field(base+'.displayName','string','text',true);
+                await this.field(base+'.alarms','string','json',true);
+                if((await this.getStateAsync(base+'.enabled'))?.val == null) await this.setStateAsync(base+'.enabled',{val:true,ack:true});
+                if((await this.getStateAsync(base+'.displayName'))?.val == null) await this.setStateAsync(base+'.displayName',{val:name,ack:true});
+                if((await this.getStateAsync(base+'.alarms'))?.val == null) await this.setStateAsync(base+'.alarms',{val:'[]',ack:true});
                 await this.field(base+'.volume','number','level.volume',true);
                 await this.field(base+'.sleepMinutes','number','level',true);
                 const volume=await read('Player.volume');
@@ -52,6 +61,17 @@ class RadioManager extends utils.Adapter {
                 const provider=String(await read('Player.providerName')??'');
                 const values={name,group,reachable,provider,title:String(await read('Player.currentTitle')??''),playing:isTuneIn(provider)&&await read('Player.currentState')===true};
                 for(const [key,val] of Object.entries(values)) await this.setStateChangedAsync(base+'.'+key,{val,ack:true});
+                const now=new Date();
+                const minute=now.toISOString().slice(0,16);
+                if(reachable && (await this.getStateAsync(base+'.enabled'))?.val===true && this.alarmMinute.get(root)!==minute) {
+                    try {
+                        const due=dueAlarms(parseAlarms((await this.getStateAsync(base+'.alarms'))?.val??'[]'),now);
+                        if(due.length) {
+                            this.alarmMinute.set(root,minute);
+                            await this.command(this.namespace+'.'+base+'.station',due[0].station);
+                        }
+                    } catch(e) {this.log.warn(String(e));}
+                }
                 const instance=root.split('.').slice(0,2).join('.');
                 connected ||= (await this.getForeignStateAsync(instance+'.info.connection'))?.val===true;
             }
@@ -89,8 +109,16 @@ class RadioManager extends utils.Adapter {
         }
         for(const root of this.roots) {
             const base='devices.'+root.replace(/\./g,'_');
-            if(!['station','stop','volume','sleepMinutes'].some(k=>local===base+'.'+k)) continue;
+            if(!['station','stop','volume','sleepMinutes','enabled','displayName','alarms'].some(k=>local===base+'.'+k)) continue;
             try {
+                if(local.endsWith('.enabled') || local.endsWith('.displayName') || local.endsWith('.alarms')) {
+                    if(local.endsWith('.enabled') && typeof value!=='boolean') throw new Error('Invalid enabled value');
+                    if(local.endsWith('.displayName') && (typeof value!=='string'||value.length>100)) throw new Error('Invalid display name');
+                    if(local.endsWith('.alarms')) value=JSON.stringify(parseAlarms(value));
+                    await this.setStateAsync(local,{val:value,ack:true});
+                    return;
+                }
+                if((await this.getStateAsync(base+'.enabled'))?.val===false) throw new Error('Device disabled');
                 const group=(await this.getForeignStateAsync(root+'.Info.isMultiroomDevice'))?.val===true;
                 if(group && !this.config.experimentalMultiroom) throw new Error('Multiroom control is experimental and disabled');
                 if(local.endsWith('.volume')) {
