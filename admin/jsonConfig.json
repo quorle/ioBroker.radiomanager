@@ -1,0 +1,16 @@
+{
+  "type": "panel",
+  "items": {
+    "country": {
+      "type": "text",
+      "label": "Country code (ISO 3166-1 alpha-2)",
+      "xs": 12,
+      "sm": 6
+    },
+    "experimentalMultiroom": {
+      "type": "checkbox",
+      "label": "Enable experimental multiroom control",
+      "xs": 12
+    }
+  }
+}
