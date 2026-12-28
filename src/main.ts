@@ -1,15 +1,59 @@
+import { DeviceManagement, type DeviceLoadContext } from '@iobroker/dm-utils';
 import * as utils from '@iobroker/adapter-core';
 import { deviceRoot, isTuneIn } from './discovery';
 
 import { parseAlarms, dueAlarms } from './schedule';
 
+class RadioDeviceManagement extends DeviceManagement<RadioManager> {
+    protected async loadDevices(context: DeviceLoadContext<string>): Promise<void> {
+        const devices = await this.adapter.radioDevices();
+        context.setTotalDevices(devices.length);
+        for (const device of devices) {
+            context.addDevice({
+                id: device.id,
+                name: device.name,
+                icon: 'node',
+                hasDetails: true,
+                actions: [{
+                    id: 'stop', icon: 'stop', title: 'Stop',
+                    handler: async () => {
+                        await this.adapter.setStateAsync(device.id + '.stop', {val:true,ack:false});
+                        return {refresh: false};
+                    }
+                }]
+            });
+        }
+    }
+    protected async getDeviceDetails(id: string) {
+        const devices = await this.adapter.radioDevices();
+        if (!devices.some(d => d.id === id)) throw new Error('Unknown radio device');
+        const read = async (key: string) => String((await this.adapter.getStateAsync(id+'.'+key))?.val ?? '');
+        return {
+            id,
+            schema: {type: 'panel' as const, items: {
+                title: {type:'staticText' as const, text: await read('title'), sm:12},
+                artist: {type:'staticText' as const, text: await read('artist'), sm:12},
+                provider: {type:'staticText' as const, text: await read('provider'), sm:12}
+            }}
+        };
+    }
+}
+
 class RadioManager extends utils.Adapter {
+    public async radioDevices() {
+        return Promise.all([...this.roots].map(async root => {
+            const id = 'devices.'+root.replace(/\./g,'_');
+            const name = String((await this.getStateAsync(id+'.displayName'))?.val || root);
+            return {id,name};
+        }));
+    }
     private roots = new Set<string>();
     private timer?: ReturnType<typeof setInterval>;
     private busy = false;
     private alarmMinute = new Map<string,string>();
     constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({...options, name:'radiomanager'});
+        new RadioDeviceManagement(this);
         this.on('ready', () => void this.ready().catch(e => this.log.error(String(e))));
         this.on('stateChange', (id, state) => {
             if (id.startsWith('alexa2.')) { if (state?.ack) void this.refresh().catch(e=>this.log.warn(String(e))); return; }
