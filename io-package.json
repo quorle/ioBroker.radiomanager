@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "radiomanager",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "titleLang": {
       "en": "Radio Manager",
       "de": "RadioManager"
@@ -50,6 +50,10 @@
       "0.2.0": {
         "de": "Neue Material-UI-Oberfläche und Wiedergabeinformationen",
         "en": "New Material UI dashboard and playback metadata"
+      },
+      "0.2.1": {
+        "de": "Vorkompilierte Installationspakete ohne Build auf dem Zielsystem",
+        "en": "Prebuilt installation packages without target-side build"
       }
     },
     "adminTab": {
