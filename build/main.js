@@ -38,38 +38,91 @@ const utils = __importStar(require("@iobroker/adapter-core"));
 const discovery_1 = require("./discovery");
 const schedule_1 = require("./schedule");
 class RadioDeviceManagement extends dm_utils_1.DeviceManagement {
+    async read(id, key) {
+        return (await this.adapter.getStateAsync(id + '.' + key))?.val;
+    }
+    async write(id, key, value) {
+        await this.adapter.setStateAsync(id + '.' + key, { val: value, ack: false });
+    }
     async loadDevices(context) {
         const devices = await this.adapter.radioDevices();
         context.setTotalDevices(devices.length);
         for (const device of devices) {
+            const id = device.id;
+            const enabled = await this.read(id, 'enabled') !== false;
+            const group = await this.read(id, 'group') === true;
+            const playing = await this.read(id, 'playing') === true;
             context.addDevice({
-                id: device.id,
-                name: device.name,
-                icon: 'node',
+                id, name: device.name, icon: 'node',
+                identifier: (group ? 'Multiroom' : 'Alexa') + ' · ' + (playing ? String(await this.read(id, 'title') || 'Radio spielt') : 'Bereit'),
+                status: { connection: await this.read(id, 'reachable') === true ? 'connected' : 'disconnected' },
                 hasDetails: true,
-                actions: [{
-                        id: 'stop', icon: 'stop', title: 'Stop',
-                        handler: async () => {
-                            await this.adapter.setStateAsync(device.id + '.stop', { val: true, ack: false });
+                actions: [
+                    { id: 'play', icon: 'play', description: 'Radiosender auswählen', handler: async (_id, ctx) => {
+                            const favorites = JSON.parse(String((await this.adapter.getStateAsync('favorites'))?.val || '[]'));
+                            const form = { type: 'panel', items: {
+                                    station: { type: 'text', label: 'Sendername (TuneIn)', sm: 12 },
+                                    favorite: { type: 'select', label: 'Oder Favorit auswählen', sm: 12, options: [{ label: 'Kein Favorit', value: '' }, ...favorites.map(x => ({ label: x, value: x }))] }
+                                } };
+                            const data = await ctx.showForm(form, { title: 'Radio starten', data: { station: String(await this.read(id, 'station') || ''), favorite: '' }, ignoreApplyDisabled: true });
+                            if (data) {
+                                const station = String(data.favorite || data.station || '').trim();
+                                if (station && station.length <= 200)
+                                    await this.write(id, 'station', station);
+                                else
+                                    await ctx.showMessage('Bitte einen gültigen Sender eingeben.');
+                            }
                             return { refresh: 'devices' };
-                        }
-                    }]
+                        } },
+                    { id: 'stop', icon: 'stop', description: 'Wiedergabe stoppen', handler: async () => { await this.write(id, 'stop', true); return { refresh: 'devices' }; } },
+                    { id: 'settings', icon: 'settings', description: 'Gerät und Wiedergabe einstellen', handler: async (_id, ctx) => {
+                            const form = { type: 'panel', items: {
+                                    displayName: { type: 'text', label: 'Gerätename', sm: 12 },
+                                    enabled: { type: 'checkbox', label: 'Gerät aktiv', sm: 12 },
+                                    volume: { type: 'number', label: 'Lautstärke (%)', min: 0, max: 100, sm: 6 },
+                                    sleepMinutes: { type: 'number', label: 'Sleep-Timer (Minuten, 0 = aus)', min: 0, max: 1440, sm: 6 }
+                                } };
+                            const old = { displayName: device.name, enabled, volume: Number(await this.read(id, 'volume') || 0), sleepMinutes: Number(await this.read(id, 'sleepMinutes') || 0) };
+                            const data = await ctx.showForm(form, { title: 'Radio-Einstellungen', data: old });
+                            if (data) {
+                                for (const key of ['displayName', 'enabled', 'volume', 'sleepMinutes']) {
+                                    const value = data[key];
+                                    if (value !== old[key] && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'))
+                                        await this.write(id, key, value);
+                                }
+                            }
+                            return { refresh: 'devices' };
+                        } },
+                    { id: 'favorite', icon: 'star', description: 'Aktuellen Sender als Favorit speichern', handler: async (_id, ctx) => {
+                            const station = String(await this.read(id, 'station') || '').trim();
+                            if (!station) {
+                                await ctx.showMessage('Noch kein Sender ausgewählt.');
+                                return { refresh: 'none' };
+                            }
+                            const list = JSON.parse(String((await this.adapter.getStateAsync('favorites'))?.val || '[]'));
+                            if (!list.includes(station) && list.length < 200)
+                                await this.adapter.setStateAsync('favorites', { val: JSON.stringify([...list, station]), ack: false });
+                            return { refresh: 'none' };
+                        } }
+                ]
             });
         }
     }
     async getDeviceDetails(id) {
-        const devices = await this.adapter.radioDevices();
-        if (!devices.some(d => d.id === id))
-            throw new Error('Unknown radio device');
-        const read = async (key) => String((await this.adapter.getStateAsync(id + '.' + key))?.val ?? '');
-        return {
-            id,
-            schema: { type: 'panel', items: {
-                    title: { type: 'staticText', text: await read('title'), sm: 12 },
-                    artist: { type: 'staticText', text: await read('artist'), sm: 12 },
-                    provider: { type: 'staticText', text: await read('provider'), sm: 12 }
-                } }
-        };
+        if (!(await this.adapter.radioDevices()).some(d => d.id === id))
+            return { error: 'Unknown radio device' };
+        const read = async (key) => String(await this.read(id, key) ?? '');
+        const schema = { type: 'panel', items: {
+                title: { type: 'staticText', text: 'Titel: ' + (await read('title') || '–'), sm: 12 },
+                artist: { type: 'staticText', text: 'Interpret: ' + (await read('artist') || '–'), sm: 12 },
+                provider: { type: 'staticText', text: 'Anbieter: ' + (await read('provider') || '–'), sm: 6 },
+                station: { type: 'staticText', text: 'Gewählter Sender: ' + (await read('station') || '–'), sm: 6 },
+                volume: { type: 'staticText', text: 'Lautstärke: ' + await read('volume') + ' %', sm: 6 },
+                sleep: { type: 'staticText', text: 'Sleep-Timer: ' + (await read('sleepMinutes') || '0') + ' min', sm: 6 },
+                enabled: { type: 'staticText', text: 'Aktiv: ' + (await read('enabled') === 'true' ? 'Ja' : 'Nein'), sm: 6 },
+                error: { type: 'staticText', text: 'Status: ' + (await read('error') || 'OK'), sm: 12 }
+            } };
+        return { id, schema };
     }
 }
 class RadioManager extends utils.Adapter {
