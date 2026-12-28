@@ -1,0 +1,56 @@
+{
+  "common": {
+    "name": "radiomanager",
+    "version": "0.1.0",
+    "titleLang": {
+      "en": "Radio Manager",
+      "de": "RadioManager"
+    },
+    "desc": {
+      "en": "Radio management with Alexa2",
+      "de": "Radioverwaltung mit Alexa2"
+    },
+    "authors": [
+      "quorle"
+    ],
+    "license": "MIT",
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free"
+    },
+    "platform": "Javascript/Node.js",
+    "mode": "daemon",
+    "type": "multimedia",
+    "icon": "radiomanager.svg",
+    "extIcon": "https://raw.githubusercontent.com/quorle/ioBroker.radiomanager/main/admin/radiomanager.svg",
+    "readme": "https://github.com/quorle/ioBroker.radiomanager/blob/main/README.md",
+    "enabled": false,
+    "compact": true,
+    "connectionType": "cloud",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=7.2.5"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=8.1.0"
+      }
+    ],
+    "news": {
+      "0.1.0": {
+        "en": "Initial development version",
+        "de": "Erste Entwicklungsversion"
+      }
+    }
+  },
+  "native": {
+    "country": "DE",
+    "experimentalMultiroom": false
+  },
+  "instanceObjects": []
+}
