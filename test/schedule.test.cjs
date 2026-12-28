@@ -1,0 +1,6 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {parseAlarms,dueAlarms}=require('../build/schedule');
+test('valid weekday alarm',()=>{const a=parseAlarms(JSON.stringify([{time:'07:00',days:[1],station:'Radio',enabled:true}]));assert.equal(dueAlarms(a,new Date(2026,11,28,7,0)).length,1);assert.equal(dueAlarms(a,new Date(2026,11,29,7,0)).length,0)});
+test('rejects invalid time',()=>assert.throws(()=>parseAlarms('[{"time":"25:00"}]')));
+test('disabled alarm never fires',()=>assert.equal(dueAlarms([{time:'07:00',days:[1],station:'Radio',enabled:false}],new Date(2026,11,28,7,0)).length,0));
