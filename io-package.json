@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "radiomanager",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "titleLang": {
       "en": "Radio Manager",
       "de": "RadioManager"
@@ -54,6 +54,10 @@
       "0.2.1": {
         "de": "Vorkompilierte Installationspakete ohne Build auf dem Zielsystem",
         "en": "Prebuilt installation packages without target-side build"
+      },
+      "0.3.0": {
+        "de": "Native Konfig-Manager-Integration",
+        "en": "Native device manager integration"
       }
     },
     "adminTab": {
@@ -62,6 +66,9 @@
         "de": "RadioManager"
       },
       "singleton": true
+    },
+    "supportedMessages": {
+      "deviceManager": true
     }
   },
   "native": {
