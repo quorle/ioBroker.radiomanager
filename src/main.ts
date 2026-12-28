@@ -8,14 +8,13 @@ class RadioManager extends utils.Adapter {
     private timer?: ReturnType<typeof setInterval>;
     private busy = false;
     private alarmMinute = new Map<string,string>();
-    private sleep = new Map<string, ReturnType<typeof setTimeout>>();
     constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({...options, name:'radiomanager'});
         this.on('ready', () => void this.ready().catch(e => this.log.error(String(e))));
         this.on('stateChange', (id, state) => {
             if (state && !state.ack) void this.command(id, state.val).catch(e => this.log.error(String(e)));
         });
-        this.on('unload', callback => { if(this.timer) clearInterval(this.timer); for(const t of this.sleep.values()) clearTimeout(t); callback(); });
+        this.on('unload', callback => { if(this.timer) clearInterval(this.timer); callback(); });
     }
     private async field(id:string, type:'string'|'boolean'|'number', role:string, write=false) {
         await this.setObjectNotExistsAsync(id,{type:'state',common:{name:id.split('.').pop()!,type,role,read:true,write},native:{}});
@@ -55,6 +54,13 @@ class RadioManager extends utils.Adapter {
                 if((await this.getStateAsync(base+'.alarms'))?.val == null) await this.setStateAsync(base+'.alarms',{val:'[]',ack:true});
                 await this.field(base+'.volume','number','level.volume',true);
                 await this.field(base+'.sleepMinutes','number','level',true);
+                await this.field(base+'.sleepUntil','number','value.time');
+                const deadline=Number((await this.getStateAsync(base+'.sleepUntil'))?.val||0);
+                if(deadline>0 && deadline<=Date.now()) {
+                    await this.setStateAsync(base+'.sleepUntil',{val:0,ack:true});
+                    await this.setStateAsync(base+'.sleepMinutes',{val:0,ack:true});
+                    if(await read('Player.currentState')===true && isTuneIn(String(await read('Player.providerName')??''))) await this.command(this.namespace+'.'+base+'.stop',true);
+                }
                 const volume=await read('Player.volume');
                 if(typeof volume==='number') await this.setStateChangedAsync(base+'.volume',{val:volume,ack:true});
                 const reachable=await read('Player.reachable')===true;
@@ -126,9 +132,7 @@ class RadioManager extends utils.Adapter {
                     await this.setForeignStateAsync(root+'.Player.volume',{val:Math.round(value),ack:false});
                 } else if(local.endsWith('.sleepMinutes')) {
                     if(typeof value!=='number'||!Number.isFinite(value)||value<0||value>1440) throw new Error('Sleep timer must be 0–1440 minutes');
-                    const old=this.sleep.get(root); if(old) clearTimeout(old);
-                    this.sleep.delete(root);
-                    if(value>0) this.sleep.set(root,setTimeout(()=>{this.sleep.delete(root);void this.command(this.namespace+'.'+base+'.stop',true).then(()=>this.setStateAsync(base+'.sleepMinutes',{val:0,ack:true})).catch(e=>this.log.warn(String(e)));},value*60000));
+                    await this.setStateAsync(base+'.sleepUntil',{val:value>0?Date.now()+value*60000:0,ack:true});
                 } else if(local.endsWith('.station')) {
                     if(typeof value!=='string'||!value.trim()||value.length>200) throw new Error('Invalid station name');
                     const station=value.trim();
