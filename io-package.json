@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "radiomanager",
-    "version": "0.3.0",
+    "version": "0.6.1",
     "titleLang": {
       "en": "Radio Manager",
       "de": "RadioManager"
@@ -58,6 +58,10 @@
       "0.3.0": {
         "de": "Native Konfig-Manager-Integration",
         "en": "Native device manager integration"
+      },
+      "0.6.1": {
+        "de": "Alpha: Konfig-Manager entfernt, VIS-2 in Entwicklung.",
+        "en": "Alpha: device manager removed, VIS-2 under development."
       }
     },
     "adminTab": {
@@ -68,7 +72,7 @@
       "singleton": true
     },
     "supportedMessages": {
-      "deviceManager": true
+      "deviceManager": false
     }
   },
   "native": {
