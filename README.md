@@ -25,3 +25,8 @@ npm install; npm test; npm run lint; npm run test:integration.
 Repository checker: https://github.com/ioBroker/ioBroker.repochecker
 
 MIT — quorle.
+
+
+## Alpha 0.6.1
+
+Development baseline: state-based radio control. The Device Manager integration has been removed; the Admin tab remains available for testing. VIS-2 widgets are not yet included. Install only the verified prebuilt release branch, not main.
