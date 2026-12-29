@@ -1,6 +1,6 @@
 {
   "name": "iobroker.radiomanager",
-  "version": "0.3.0",
+  "version": "0.6.1",
   "description": "Radio management with Alexa2 and Radio Browser",
   "author": "quorle",
   "license": "MIT",
@@ -23,8 +23,7 @@
     "node": ">=22.19.0"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.3.2",
-    "@iobroker/dm-utils": "^3.3.0"
+    "@iobroker/adapter-core": "^3.3.2"
   },
   "devDependencies": {
     "@iobroker/types": "^7.0.0",
