@@ -42,7 +42,7 @@ Instanzpräfix voranstellen, z. B. radiomanager.0. Befehle mit ack=false schreib
 Weckerbeispiel: `[{"time":"07:00","days":[1,2,3,4,5],"station":"Bayern 3","enabled":true}]`. Server-Ortszeit, Sonntag=0. In Blockly den Baustein „steuere“ statt „aktualisiere“ verwenden, damit ack=false gesetzt wird.
 
 ## VIS-2
-Native Widgets sind **noch nicht enthalten**. Geplant sind Player, Mini-Player, Favoriten, Cover, Wecker, Sleep-Timer und Multiroom. Die native VIS-2-Schnittstelle soll ohne Simple-API verwendet werden. Bis dahin können vorhandene VIS-2-Widgets mit den oben genannten Datenpunkten verbunden werden.
+Die Steuerung erfolgt über Standard-Widgets und Datenpunkte. Eigene Widgets sind nicht vorgesehen.
 
 ## Fehlerbehebung
 Bei Suchproblemen catalog.query mit ack=false beschreiben und catalog.results sowie catalog.error kontrollieren. Funktioniert dies, Browserkonsole, installierte UI-Version und Sitzungsrechte prüfen. Bei HTTP 403 nicht die Authentifizierung deaktivieren. Bei fehlenden Geräten Alexa2 und TuneIn prüfen. Adapterprotokoll und GitHub-Prüfläufe bei Fehlermeldungen angeben.
@@ -51,7 +51,16 @@ Bei Suchproblemen catalog.query mit ack=false beschreiben und catalog.results so
 Radio Browser liefert keine verifizierten TuneIn-IDs. Doppelte Sendernamen sind möglich. Multiroom ist experimentell. Wecker können bei Ausfall verpasst oder nach Neustart wiederholt werden. Sleep-Timer werden zyklisch geprüft. Admin-Browsertests sind noch nicht vollständig erfolgt.
 
 ## Entwicklung
-npm install, npm test, npm run lint und npm run test:integration ausführen. CI erstellt und prüft das Installationspaket vor Veröffentlichung des Release-Branches. VIS-2-Vorlage: https://github.com/ioBroker/ioBroker.vis-2-widgets-react-template
+npm install, npm test, npm run lint und npm run test:integration ausführen. CI erstellt und prüft das Installationspaket vor Veröffentlichung des Release-Branches.
+
+## Changelog
+
+### 0.6.1 (Alpha)
+
+- Steuerung über Datenpunkte, Anpassungen an Repository-Vorgaben.
 
 ## Lizenz
-MIT — quorle.
+
+Copyright (c) 2026 quorle <quorle12@gmail.com>
+
+MIT — [LICENSE](LICENSE)
