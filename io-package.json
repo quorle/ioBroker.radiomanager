@@ -62,19 +62,55 @@
     "news": {
       "0.1.0": {
         "en": "Initial development version",
-        "de": "Erste Entwicklungsversion"
+        "de": "Erste Entwicklungsversion",
+        "ru": "Начальная версия",
+        "pt": "Versão inicial",
+        "nl": "Eerste ontwikkelversie",
+        "fr": "Version initiale",
+        "it": "Versione iniziale",
+        "es": "Versión inicial",
+        "pl": "Wersja początkowa",
+        "uk": "Початкова версія",
+        "zh-cn": "初始开发版本"
       },
       "0.2.0": {
         "de": "Neue Material-UI-Oberfläche und Wiedergabeinformationen",
-        "en": "New Material UI dashboard and playback metadata"
+        "en": "New Material UI dashboard and playback metadata",
+        "ru": "Новый интерфейс и метаданные",
+        "pt": "Nova interface e metadados",
+        "nl": "Nieuwe interface en metadata",
+        "fr": "Nouvelle interface et métadonnées",
+        "it": "Nuova interfaccia e metadati",
+        "es": "Nueva interfaz y metadatos",
+        "pl": "Nowy interfejs i metadane",
+        "uk": "Новий інтерфейс і метадані",
+        "zh-cn": "新界面和播放元数据"
       },
       "0.2.1": {
         "de": "Vorkompilierte Installationspakete ohne Build auf dem Zielsystem",
-        "en": "Prebuilt installation packages without target-side build"
+        "en": "Prebuilt installation packages without target-side build",
+        "ru": "Готовые пакеты установки",
+        "pt": "Pacotes pré-compilados",
+        "nl": "Vooraf gebouwde installatiepakketten",
+        "fr": "Paquets précompilés",
+        "it": "Pacchetti precompilati",
+        "es": "Paquetes precompilados",
+        "pl": "Gotowe pakiety instalacyjne",
+        "uk": "Попередньо зібрані пакети",
+        "zh-cn": "预编译安装包"
       },
       "0.3.0": {
         "de": "Native Konfig-Manager-Integration",
-        "en": "Native device manager integration"
+        "en": "Native device manager integration",
+        "ru": "Интеграция менеджера устройств",
+        "pt": "Integração do gestor de dispositivos",
+        "nl": "Integratie apparaatbeheer",
+        "fr": "Intégration du gestionnaire d’appareils",
+        "it": "Integrazione gestione dispositivi",
+        "es": "Integración del gestor de dispositivos",
+        "pl": "Integracja menedżera urządzeń",
+        "uk": "Інтеграція менеджера пристроїв",
+        "zh-cn": "设备管理器集成"
       },
       "0.6.1": {
         "en": "Alpha: state-based radio control; repository compliance improvements.",
