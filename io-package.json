@@ -60,7 +60,7 @@
       }
     ],
     "news": {
-      "NEXT": {
+      "0.6.2": {
         "en": "Fix repository checks, complete Admin translations, and enable the first npm release via the Developer Portal.",
         "de": "Repository-Prüfungen korrigiert, Admin-Übersetzungen vervollständigt und Erstveröffentlichung über das Entwicklerportal vorbereitet.",
         "ru": "Исправлены проверки репозитория, дополнены переводы Admin и подготовлена первая публикация в npm.",
