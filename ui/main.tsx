@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {ThemeProvider,createTheme,CssBaseline,Box,Stack,Paper,Typography,Button,TextField,MenuItem,Slider,Switch,FormControlLabel,Tabs,Tab,Chip,Alert,IconButton,Tooltip} from '@mui/material';
 import RadioIcon from '@mui/icons-material/Radio';
@@ -32,7 +32,7 @@ const parse = <T,>(value: string, fallback: T): T => {
  catch { return fallback; }
 };
 const rpc = <T,>(event: string, ...args: unknown[]): Promise<T> =>
- new Promise<T>((resolve, reject) => socket.emit(event, ...args, (err: unknown, data: T) => err ? reject(new Error(String(err))) : resolve(data)));
+ new Promise<T>((resolve, reject) => socket.emit(event, ...args, (err: unknown, data: T) => err ? reject(new Error(errorMessage(err))) : resolve(data)));
 function App(){
  const [lang,L]=useState<Locale>(navigator.language.startsWith('de')?'de':'en'),t=tr[lang];
  const [page,setPage]=useState(0),[dark,setDark]=useState(()=>new URLSearchParams(location.search).get('theme')?.includes('dark') || matchMedia('(prefers-color-scheme: dark)').matches),[theme,T]=useState<ThemeMode>('auto'),[instances,I]=useState<string[]>([]),[instance,N]=useState(''),[states,S]=useState<Record<string, IoState | null>>({}),[device,D]=useState(''),[query,Q]=useState(''),[station,P]=useState(''),[error,E]=useState('');
@@ -43,8 +43,8 @@ function App(){
   void rpc<void>('setState',id,{val:value,ack:false}).catch((e: unknown)=>E(errorMessage(e)));
  };
  useEffect(()=>{const media=matchMedia('(prefers-color-scheme: dark)');const sync=()=>setDark(new URLSearchParams(location.search).get('theme')?.includes('dark') || media.matches);media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync)},[]);
- useEffect(()=>{const load=()=>rpc<{rows: Array<{id: string}>}>('getObjectView','system','instance',{startkey:'system.adapter.radiomanager.',endkey:'system.adapter.radiomanager.\u9999'}).then(r=>{const a=r.rows.map(x=>x.id.replace('system.adapter.',''));I(a);N(old=>a.includes(old)?old:a[0]||'')}).catch((e: unknown)=>E(errorMessage(e)));socket.on('connect',load);if(socket.connected)load();return()=>socket.off('connect',load)},[]);
- useEffect(()=>{if(!instance)return;let active=true;const load=()=>rpc<Record<string, IoState | null>>('getStates',prefix+'*').then(r=>{if(active)S(r||{})}).catch(e=>E(e.message));load();const timer=setInterval(load,1000);return()=>{active=false;clearInterval(timer)}},[instance]);
+ useEffect(()=>{const load=()=>rpc<{rows: Array<{id: string}>}>('getObjectView','system','instance',{startkey:'system.adapter.radiomanager.',endkey:'system.adapter.radiomanager.\u9999'}).then(r=>{const a=r.rows.map(x=>x.id.replace('system.adapter.',''));I(a);N(old=>a.includes(old)?old:a[0]||'')}).catch((e: unknown)=>E(errorMessage(e)));socket.on('connect',load);if(socket.connected)void load();return()=>socket.off('connect',load)},[]);
+ useEffect(()=>{if(!instance)return;let active=true;const load=()=>rpc<Record<string, IoState | null>>('getStates',prefix+'*').then(r=>{if(active)S(r||{})}).catch(e=>E(e.message));void load();const timer=setInterval(()=>{void load();},1000);return()=>{active=false;clearInterval(timer)}},[instance]);
  const devices=Object.keys(states).filter(k=>k.startsWith(prefix+'devices.')&&k.endsWith('.name')).map(k=>k.slice((prefix+'devices.').length,-5));
  useEffect(()=>{if(!devices.includes(device))D(devices[0]||'')},[devices.join('|'),device]);
  const fav=parse<string[]>(val(prefix+'favorites','[]'),[]),recent=parse<string[]>(val(prefix+'recent','[]'),[]),results=parse<StationResult[]>(val(prefix+'catalog.results','[]'),[]);
