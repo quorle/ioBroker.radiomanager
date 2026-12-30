@@ -46,7 +46,10 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "tsx": "^4.20.0",
-    "@alcalzone/release-script": "^5.2.1"
+    "@alcalzone/release-script": "^5.2.1",
+    "@alcalzone/release-script-plugin-iobroker": "^5.2.0",
+    "@alcalzone/release-script-plugin-license": "^5.2.2",
+    "@alcalzone/release-script-plugin-manual-review": "^5.2.0"
   },
   "scripts": {
     "build": "npm run typecheck && tsc -p tsconfig.json && esbuild ui/main.tsx --bundle --minify --outfile=admin/ui.js --format=esm",
@@ -57,7 +60,7 @@
     "test:integration": "npm run build && node --import tsx ./node_modules/mocha/bin/mocha.js test/integration.ts --timeout 300000",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.ui.json && tsc -p tsconfig.test.json",
     "test:unit": "tsx --test test/*.test.ts",
-    "test:package": "npm run build && npm pack --dry-run",
+    "test:package": "npm run build && node --import tsx ./node_modules/mocha/bin/mocha.js test/package.ts --timeout 120000",
     "check": "npm run typecheck",
     "release": "release-script"
   },
