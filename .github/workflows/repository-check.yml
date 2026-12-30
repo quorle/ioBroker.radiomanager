@@ -10,7 +10,15 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: npm install
+      - run: npm ci
       - run: npm pack --dry-run
       - run: npm audit --omit=dev --audit-level=moderate
-      - run: npx --yes @iobroker/repochecker quorle/ioBroker.radiomanager
+      - name: Run repository checker with authenticated API
+        env:
+          GH_REPOCHECKER_TOKEN: ${{ github.token }}
+        run: |
+          tokenfile="$(mktemp)"
+          chmod 600 "$tokenfile"
+          trap 'rm -f "$tokenfile"' EXIT
+          printf 'GITHUB_TOKEN=%s\n' "$GH_REPOCHECKER_TOKEN" > "$tokenfile"
+          npx --yes @iobroker/repochecker https://github.com/quorle/ioBroker.radiomanager --env "$tokenfile"
