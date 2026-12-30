@@ -56,7 +56,7 @@ If station search fails, write a search term to catalog.query with ack=false and
 Radio Browser results are not verified TuneIn IDs; duplicate station names are possible. Multiroom is experimental. Alarms can be missed while offline or repeated after restart. Sleep deadlines are checked on polling. Admin browser integration is not fully verified.
 
 ## Development
-Run npm install, npm test, npm run lint and npm run test:integration. CI builds and verifies the installable package before publishing the release branch.
+Run `npm ci`, `npm run check`, `npm test`, `npm run lint`, and `npm run test:integration`. CI builds and verifies the installable package before publishing the release branch.
 
 ## Changelog
 
