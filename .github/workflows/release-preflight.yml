@@ -21,5 +21,16 @@ jobs:
         run: |
           git config user.name "release-preflight"
           git config user.email "release-preflight@users.noreply.github.com"
+      - name: Check whether next release notes are available
+        id: notes
+        shell: bash
+        run: |
+          if grep -Fq '### **WORK IN PROGRESS**' README.md; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo 'Previous release already consumed the changelog placeholder; preflight not applicable.'
+          fi
       - name: Exercise ioBroker Developer Portal release command without committing
+        if: steps.notes.outputs.ready == 'true'
         run: npm run release -- patch --dry
