@@ -25,10 +25,10 @@ jobs:
           npx --yes @iobroker/repochecker https://github.com/quorle/ioBroker.radiomanager --env "$tokenfile" | tee repochecker.log
           # Missing npm publication and the historical v0.6.1 tag run require
           # external actions; every other checker error must fail CI.
-          if grep -E '\\[E[0-9]{4}\\]' repochecker.log | grep -Ev '\\[E2000\\]|\\[E3032\\]'; then
+          if grep -E '\[E[0-9]{4}\]' repochecker.log | grep -Ev '\[E2000\]|\[E3032\]'; then
             echo '::error::Actionable ioBroker adapter-checker errors remain.'
             exit 1
           fi
-          if grep -E '\\[E2000\\]|\\[E3032\\]' repochecker.log; then
+          if grep -E '\[E2000\]|\[E3032\]' repochecker.log; then
             echo '::warning::Outstanding npm publication / historical tag-run checks.'
           fi
