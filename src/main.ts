@@ -12,7 +12,7 @@ class RadioManager extends utils.Adapter {
         }));
     }
     private roots = new Set<string>();
-    private timer?: ReturnType<typeof setInterval>;
+    private timer?: ReturnType<ioBroker.Adapter['setInterval']>;
     private busy = false;
     private alarmMinute = new Map<string,string>();
     constructor(options: Partial<utils.AdapterOptions> = {}) {
@@ -22,7 +22,7 @@ class RadioManager extends utils.Adapter {
             if (id.startsWith('alexa2.')) { if (state?.ack) void this.refresh().catch(e=>this.log.warn(String(e))); return; }
             if (state && !state.ack) void this.command(id, state.val).catch(e => this.log.error(String(e)));
         });
-        this.on('unload', callback => { if(this.timer) clearInterval(this.timer); callback(); });
+        this.on('unload', callback => { if(this.timer) this.clearInterval(this.timer); callback(); });
     }
     private async field(id:string, type:'string'|'boolean'|'number', role:string, write=false) {
         await this.setObjectNotExistsAsync(id,{type:'state',common:{name:id.split('.').pop()!,type,role,read:true,write},native:{}});
@@ -38,7 +38,7 @@ class RadioManager extends utils.Adapter {
         await this.subscribeStatesAsync('*');
         for (const key of ['currentTitle','currentArtist','currentAlbum','mainArtUrl','miniArtUrl','currentState','providerName']) await this.subscribeForeignStatesAsync('alexa2.*.Echo-Devices.*.Player.'+key);
         await this.refresh();
-        this.timer=setInterval(()=>void this.refresh().catch(e=>this.log.warn(String(e))),15000);
+        this.timer=this.setInterval(()=>void this.refresh().catch(e=>this.log.warn(String(e))),15000);
     }
     private async refresh() {
         if(this.busy) return;
