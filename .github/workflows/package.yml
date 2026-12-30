@@ -16,13 +16,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - name: Synchronize lockfile after dependency changes
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install dependencies reproducibly
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
+        run: npm ci
       - name: Save dependency lockfile
         uses: actions/upload-artifact@v4
         with:
