@@ -1,24 +1,89 @@
-name: Standard test entry point
+name: Test and Release
+
 on:
-  pull_request:
-  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-**'
+  pull_request: {}
+  workflow_dispatch: {}
+
 permissions:
   contents: read
+
+concurrency:
+  group: radiomanager-test-and-release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
-  test:
+  check-and-lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
-      - name: Install dependencies reproducibly
+          node-version: '22.x'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check all TypeScript projects
+        run: npm run typecheck
+      - name: Lint TypeScript
+        run: npm run lint
+      - name: Build and verify unit tests
+        run: npm test
+
+  adapter-tests:
+    needs: [check-and-lint]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22.x', '24.x']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run TypeScript unit tests
+        run: npm test
+      - name: Run adapter integration tests
+        run: npm run test:integration
+
+  # Before enabling automatic npm publication, configure npm Trusted Publishing
+  # for quorle/ioBroker.radiomanager and this exact workflow filename.
+  # Then set the GitHub Actions repository variable
+  # RADIOMANAGER_ENABLE_NPM_PUBLISH to true.
+  deploy:
+    needs: [check-and-lint, adapter-tests]
+    if: |
+      github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      vars.RADIOMANAGER_ENABLE_NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.x'
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Compile TypeScript and bundle the Admin UI
+        run: npm run build
+      - name: Verify installable package contents
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-      - run: npm test
-      - run: npm run lint
-      - run: npm run test:integration
+          npm pack --dry-run
+          test -f build/main.js
+          test -f admin/ui.js
+      - name: Publish npm package through trusted publishing
+        run: npm publish --access public --provenance --tag alpha
