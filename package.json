@@ -49,12 +49,14 @@
   },
   "scripts": {
     "build": "npm run typecheck && tsc -p tsconfig.json && esbuild ui/main.tsx --bundle --minify --outfile=admin/ui.js --format=esm",
-    "test": "npm run build && tsx --test test/*.test.ts",
+    "test": "npm run build && npm run test:unit",
     "lint": "eslint src ui test",
     "format": "prettier --write src ui test admin/jsonConfig.json",
     "format:check": "prettier --check src ui test admin/jsonConfig.json",
     "test:integration": "npm run build && node --import tsx ./node_modules/mocha/bin/mocha.js test/integration.ts --timeout 300000",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.ui.json && tsc -p tsconfig.test.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.ui.json && tsc -p tsconfig.test.json",
+    "test:unit": "tsx --test test/*.test.ts",
+    "test:package": "npm run build && npm pack --dry-run"
   },
   "files": [
     "build/",
