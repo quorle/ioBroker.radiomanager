@@ -46,15 +46,18 @@
     "@tsconfig/node22": "^22.0.7",
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/adapter-dev": "^1.5.0",
-    "@alcalzone/release-script": "^5.2.1"
+    "@alcalzone/release-script": "^5.2.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0"
   },
   "scripts": {
-    "build": "tsc && esbuild ui/main.jsx --bundle --minify --outfile=admin/ui.js --format=esm",
+    "build": "npm run typecheck && tsc -p tsconfig.json && esbuild ui/main.tsx --bundle --minify --outfile=admin/ui.js --format=esm",
     "test": "npm run build && node --test test/*.test.cjs",
     "lint": "eslint src",
     "format": "prettier --write src test admin/jsonConfig.json",
     "format:check": "prettier --check src test admin/jsonConfig.json",
-    "test:integration": "npm run build && mocha test/integration.cjs --timeout 300000"
+    "test:integration": "npm run build && mocha test/integration.cjs --timeout 300000",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.ui.json"
   },
   "files": [
     "build/",
