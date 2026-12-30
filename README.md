@@ -1,32 +1,62 @@
 # ioBroker.radiomanager
 
-Radio management for ioBroker using existing Alexa2 instances and Radio Browser.
+[Deutsch](README_DE.md) | English
 
-**Development preview — not production ready.**
+**0.6.1 Alpha — development preview, not production ready.**
 
-## Features
-- Dynamic discovery of TuneIn-capable Alexa2 devices and groups
-- React admin tab with German/English and light/dark/system appearance
-- Radio Browser search, manual TuneIn queries, favorites and recent requests
-- Volume, stop, per-device names and enable switches
-- Persistent sleep deadline and weekly radio alarms
+Radio control via existing Alexa2 instances. Station discovery uses Radio Browser; playback uses TuneIn through Alexa2.
+
+## Requirements
+- Node.js >=22.19.0, js-controller >=7.2.5, Admin >=8.1.0.
+- Configured Alexa2 instance with TuneIn-capable devices.
+- Internet access for station discovery and Alexa playback.
 
 ## Installation
-After CI and integration tests pass, use the ioBroker Admin GitHub URL installation with https://github.com/quorle/ioBroker.radiomanager. Create an instance and open the RadioManager tab. Alexa2 must already be configured.
+In Admin, enable expert mode, select installation from a custom URL and enter:
+`https://github.com/quorle/ioBroker.radiomanager/tree/release`
+Use the prebuilt release branch only after CI succeeds. Do not install main: building on the target host may consume significant resources. Create or retain the RadioManager instance and open its Admin sidebar tab. Refresh the browser after updating.
 
-## States
-`catalog.query` searches Radio Browser; `catalog.results` returns JSON. `favorites` is a JSON string array. Under `devices.*`, write `station`, `volume`, `stop`, `sleepMinutes`, `enabled`, `displayName` or `alarms` with ack=false. Alarms use server local time, Sunday=0, e.g. [{"time":"07:00","days":[1,2,3,4,5],"station":"Bayern 3","enabled":true}].
+## Configuration
+Country filters Radio Browser results (default DE). Experimental multiroom enables group commands; successful playback is not guaranteed. Devices are discovered automatically. Device Manager integration has been removed.
+
+## Operation
+Select a device in the Admin tab, search for a station or enter a TuneIn station name manually, then play. Favorites store station names; recent requests are not verified playback history. Volume, stop, sleep timer and weekly alarms are available per device.
+
+## Data points
+Prefix all paths with the actual instance, e.g. radiomanager.0. Write commands with ack=false. Read-only feedback must not be overwritten.
+
+| Path | Type | Access | Purpose |
+|---|---|---|---|
+| info.connection | boolean | R | Adapter connection |
+| catalog.query | string | RW | Station search |
+| catalog.results | JSON string | R | Search results |
+| catalog.error | string | R | Search error |
+| favorites | JSON string | RW | Array of station names |
+| recent | JSON string | R | Recent requests |
+| devices.*.station | string | RW | TuneIn query |
+| devices.*.volume | number | RW | Volume percent |
+| devices.*.stop | boolean | RW | Stop command |
+| devices.*.sleepMinutes | number | RW | Timer minutes; 0 cancels |
+| devices.*.sleepUntil | number | R | Sleep deadline |
+| devices.*.enabled | boolean | RW | Enable control |
+| devices.*.displayName | string | RW | Custom label |
+| devices.*.alarms | JSON string | RW | Weekly alarms |
+| devices.*.name / title / artist / album / artwork / provider / error | string | R | Device and playback feedback |
+| devices.*.playing / reachable / group | boolean | R | Status |
+
+Alarm example: `[{"time":"07:00","days":[1,2,3,4,5],"station":"Bayern 3","enabled":true}]`. Times use server local time; Sunday=0. In Blockly use the control-state block (ack=false), not update-state, to submit commands.
+
+## VIS-2
+Native widgets are planned but **not included in this build**. Planned player, mini-player, favorites, cover, alarm, sleep and multiroom widgets will use native VIS-2 state access, not Simple-API. Until implemented, use existing VIS-2 widgets bound to the states above.
+
+## Troubleshooting
+If station search fails, write a search term to catalog.query with ack=false and inspect catalog.results and catalog.error. If this succeeds but the UI fails, investigate browser console, installed UI version and session permissions. Do not disable authentication to work around HTTP 403. If no devices appear, check Alexa2 and TuneIn availability. Check RadioManager logs and CI before reporting issues.
 
 ## Limitations
-Radio Browser results are not verified TuneIn IDs. Recent requests are not confirmed playback history. Multiroom control is experimental and disabled by default. Sleep deadlines are checked on polling; alarms can be missed while offline and duplicate after restart. Admin integration is not yet verified.
+Radio Browser results are not verified TuneIn IDs; duplicate station names are possible. Multiroom is experimental. Alarms can be missed while offline or repeated after restart. Sleep deadlines are checked on polling. Admin browser integration is not fully verified.
 
 ## Development
-npm install; npm test; npm run lint; npm run test:integration.
-Repository checker: https://github.com/ioBroker/ioBroker.repochecker
+Run npm install, npm test, npm run lint and npm run test:integration. CI builds and verifies the installable package before publishing the release branch. Native VIS-2 reference: https://github.com/ioBroker/ioBroker.vis-2-widgets-react-template
 
+## License
 MIT — quorle.
-
-
-## Alpha 0.6.1
-
-Development baseline: state-based radio control. The Device Manager integration has been removed; the Admin tab remains available for testing. VIS-2 widgets are not yet included. Install only the verified prebuilt release branch, not main.
