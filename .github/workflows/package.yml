@@ -16,7 +16,13 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm install
+      - name: Install dependencies reproducibly
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
       - name: Save dependency lockfile
         uses: actions/upload-artifact@v4
         with:
@@ -46,6 +52,18 @@ jobs:
           name: radiomanager-install-package
           path: dist/*.tgz
           if-no-files-found: error
+      - name: Commit generated lockfile after successful checks
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lockfile already tracked."
+          else
+            git commit -m "build: track npm dependency lockfile"
+            git push origin HEAD:main
+          fi
       - name: Publish verified package
         if: github.ref == 'refs/heads/main'
         env:
