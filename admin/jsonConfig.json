@@ -5,7 +5,16 @@
       "type": "header",
       "text": {
         "de": "Radiosender und Wiedergabe",
-        "en": "Radio stations and playback"
+        "en": "Radio stations and playback",
+        "ru": "Радиостанции и воспроизведение",
+        "pt": "Estações de rádio e reprodução",
+        "nl": "Radiostations en afspelen",
+        "fr": "Stations de radio et lecture",
+        "it": "Stazioni radio e riproduzione",
+        "es": "Emisoras de radio y reproducción",
+        "pl": "Stacje radiowe i odtwarzanie",
+        "uk": "Радіостанції та відтворення",
+        "zh-cn": "电台和播放"
       },
       "size": 2
     },
@@ -13,11 +22,29 @@
       "type": "text",
       "label": {
         "de": "Ländercode",
-        "en": "Country code"
+        "en": "Country code",
+        "ru": "Код страны",
+        "pt": "Código do país",
+        "nl": "Landcode",
+        "fr": "Code pays",
+        "it": "Codice paese",
+        "es": "Código de país",
+        "pl": "Kod kraju",
+        "uk": "Код країни",
+        "zh-cn": "国家代码"
       },
       "help": {
         "de": "Filtert die Sendersuche nach Land, z. B. DE, AT oder CH. Leer lassen für weltweite Suche.",
-        "en": "Filter station search by country, e.g. DE, AT or CH. Leave empty for worldwide search."
+        "en": "Filter station search by country, e.g. DE, AT or CH. Leave empty for worldwide search.",
+        "ru": "Ограничивает поиск станций по стране, например DE, AT или CH. Оставьте пустым для поиска по всему миру.",
+        "pt": "Filtra a pesquisa de estações por país, por exemplo DE, AT ou CH. Deixe em branco para pesquisar no mundo inteiro.",
+        "nl": "Filtert het zoeken naar stations op land, bijvoorbeeld DE, AT of CH. Laat leeg om wereldwijd te zoeken.",
+        "fr": "Filtre la recherche de stations par pays, par exemple DE, AT ou CH. Laissez vide pour une recherche mondiale.",
+        "it": "Filtra la ricerca delle stazioni per paese, ad esempio DE, AT o CH. Lascia vuoto per cercare in tutto il mondo.",
+        "es": "Filtra la búsqueda de emisoras por país, por ejemplo DE, AT o CH. Déjalo vacío para buscar en todo el mundo.",
+        "pl": "Filtruje wyszukiwanie stacji według kraju, np. DE, AT lub CH. Pozostaw puste, aby szukać na całym świecie.",
+        "uk": "Фільтрує пошук станцій за країною, наприклад DE, AT або CH. Залиште порожнім для пошуку в усьому світі.",
+        "zh-cn": "按照国家筛选电台搜索结果，例如 DE、AT 或 CH。留空可搜索全球电台。"
       },
       "xs": 12,
       "sm": 6,
@@ -29,11 +56,29 @@
       "type": "checkbox",
       "label": {
         "de": "Experimentelle Multiroom-Steuerung",
-        "en": "Experimental multiroom control"
+        "en": "Experimental multiroom control",
+        "ru": "Экспериментальное управление мультирумом",
+        "pt": "Controlo multiroom experimental",
+        "nl": "Experimentele multiroom-bediening",
+        "fr": "Contrôle multiroom expérimental",
+        "it": "Controllo multiroom sperimentale",
+        "es": "Control multiroom experimental",
+        "pl": "Eksperymentalne sterowanie multiroom",
+        "uk": "Експериментальне керування мультирумом",
+        "zh-cn": "实验性多房间控制"
       },
       "help": {
         "de": "Erlaubt Wiedergabebefehle an Alexa-Gruppen. Nicht alle Gruppen unterstützen diese Befehle zuverlässig.",
-        "en": "Allow playback commands to Alexa groups. Not all groups support these commands reliably."
+        "en": "Allow playback commands to Alexa groups. Not all groups support these commands reliably.",
+        "ru": "Разрешает команды воспроизведения для групп Alexa. Некоторые группы могут не поддерживать эти команды.",
+        "pt": "Permite comandos de reprodução para grupos Alexa. Nem todos os grupos suportam estes comandos de forma fiável.",
+        "nl": "Staat afspeelopdrachten voor Alexa-groepen toe. Niet alle groepen ondersteunen deze opdrachten betrouwbaar.",
+        "fr": "Autorise les commandes de lecture pour les groupes Alexa. Tous les groupes ne les prennent pas en charge de manière fiable.",
+        "it": "Consente comandi di riproduzione per i gruppi Alexa. Non tutti i gruppi supportano questi comandi in modo affidabile.",
+        "es": "Permite comandos de reproducción a grupos Alexa. No todos los grupos admiten estos comandos de forma fiable.",
+        "pl": "Umożliwia polecenia odtwarzania dla grup Alexa. Nie wszystkie grupy obsługują je niezawodnie.",
+        "uk": "Дозволяє команди відтворення для груп Alexa. Не всі групи надійно підтримують ці команди.",
+        "zh-cn": "允许向 Alexa 群组发送播放命令。部分群组可能无法可靠地执行这些命令。"
       },
       "xs": 12,
       "sm": 6,
@@ -42,5 +87,5 @@
       "xl": 6
     }
   },
-  "i18n": false
+  "i18n": true
 }
