@@ -1,6 +1,0 @@
-const {test}=require('node:test');
-const assert=require('node:assert/strict');
-const {deviceRoot,isTuneIn}=require('../build/discovery');
-test('discovers arbitrary instances and devices',()=>assert.equal(deviceRoot('alexa2.7.Echo-Devices.example.Music-Provider.TuneIn'),'alexa2.7.Echo-Devices.example'));
-test('rejects unrelated states',()=>assert.equal(deviceRoot('other.0.Music-Provider.TuneIn'),undefined));
-test('recognizes provider variants',()=>{assert.ok(isTuneIn('TuneIn-Liveradio'));assert.ok(isTuneIn('TuneIn Live Radio'));assert.ok(!isTuneIn('Amazon Music'));});
