@@ -1,0 +1,7 @@
+# Only patch-level Dependabot updates are eligible for the optional guarded auto-merge workflow.
+- match:
+    dependency_type: production
+    update_type: 'semver:patch'
+- match:
+    dependency_type: development
+    update_type: 'semver:patch'

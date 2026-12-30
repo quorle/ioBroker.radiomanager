@@ -1,0 +1,7 @@
+{
+  "Radio stations and playback": "Radiosender und Wiedergabe",
+  "Country code": "Ländercode",
+  "Filter station search by country, e.g. DE, AT or CH. Leave empty for worldwide search.": "Filtert die Sendersuche nach Land, z. B. DE, AT oder CH. Leer lassen für weltweite Suche.",
+  "Experimental multiroom control": "Experimentelle Multiroom-Steuerung",
+  "Allow playback commands to Alexa groups. Not all groups support these commands reliably.": "Erlaubt Wiedergabebefehle an Alexa-Gruppen. Nicht alle Gruppen unterstützen diese Befehle zuverlässig."
+}

@@ -1,0 +1,7 @@
+{
+  "Radio stations and playback": "Радіостанції та відтворення",
+  "Country code": "Код країни",
+  "Filter station search by country, e.g. DE, AT or CH. Leave empty for worldwide search.": "Фільтрує пошук станцій за країною, наприклад DE, AT або CH. Залиште порожнім для пошуку в усьому світі.",
+  "Experimental multiroom control": "Експериментальне керування мультирумом",
+  "Allow playback commands to Alexa groups. Not all groups support these commands reliably.": "Дозволяє команди відтворення для груп Alexa. Не всі групи надійно підтримують ці команди."
+}
