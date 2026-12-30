@@ -60,6 +60,19 @@
       }
     ],
     "news": {
+      "NEXT": {
+        "en": "Fix repository checks, complete Admin translations, and enable the first npm release via the Developer Portal.",
+        "de": "Repository-Prüfungen korrigiert, Admin-Übersetzungen vervollständigt und Erstveröffentlichung über das Entwicklerportal vorbereitet.",
+        "ru": "Исправлены проверки репозитория, дополнены переводы Admin и подготовлена первая публикация в npm.",
+        "pt": "Corrigidas as verificações do repositório, concluídas as traduções Admin e preparada a primeira publicação no npm.",
+        "nl": "Repositorycontroles hersteld, Admin-vertalingen voltooid en de eerste npm-publicatie voorbereid.",
+        "fr": "Contrôles du dépôt corrigés, traductions Admin terminées et première publication npm préparée.",
+        "it": "Corretti i controlli del repository, completate le traduzioni Admin e preparata la prima pubblicazione npm.",
+        "es": "Corregidas las comprobaciones del repositorio, completadas las traducciones Admin y preparada la primera publicación en npm.",
+        "pl": "Poprawiono kontrole repozytorium, uzupełniono tłumaczenia Admin i przygotowano pierwszą publikację npm.",
+        "uk": "Виправлено перевірки репозиторію, завершено переклади Admin та підготовлено першу публікацію npm.",
+        "zh-cn": "修复仓库检查、完善管理界面翻译，并准备通过开发者门户首次发布到 npm。"
+      },
       "0.1.0": {
         "en": "Initial development version",
         "de": "Erste Entwicklungsversion",
