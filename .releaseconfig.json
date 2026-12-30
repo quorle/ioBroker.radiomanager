@@ -2,5 +2,6 @@
   "plugins": [
     "iobroker",
     "license"
-  ]
+  ],
+  "yes": true
 }

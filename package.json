@@ -62,7 +62,7 @@
     "test:unit": "tsx --test test/*.test.ts",
     "test:package": "npm run build && node --import tsx ./node_modules/mocha/bin/mocha.js test/package.ts --timeout 120000",
     "check": "npm run typecheck",
-    "release": "release-script"
+    "release": "release-script --yes"
   },
   "files": [
     "build/",
