@@ -59,8 +59,7 @@ Radio Browser results are not verified TuneIn IDs; duplicate station names are p
 Run `npm ci`, `npm run check`, `npm test`, `npm run lint`, and `npm run test:integration`. CI builds and verifies the installable package before publishing the release branch.
 
 ## Changelog
-
-### **WORK IN PROGRESS**
+### 0.6.2 (2026-12-30)
 
 - Fix the remaining ioBroker adapter-checker findings and complete all 11 Admin translations.
 - Add standard ioBroker package tests and Node.js 22, 24 and 26 test coverage on Linux and Windows.
@@ -71,6 +70,17 @@ Run `npm ci`, `npm run check`, `npm test`, `npm run lint`, and `npm run test:int
 
 - State-based control and repository compliance improvements.
 
+### 0.3.0
+
+- Added the original device manager integration (subsequently removed).
+
+### 0.2.1
+
+- Added prebuilt installation packages so ioBroker does not compile the UI on the target machine.
+
+### 0.2.0
+
+- Added the Material UI dashboard and playback metadata.
 
 Earlier release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
