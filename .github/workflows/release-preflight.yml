@@ -1,0 +1,25 @@
+name: Developer Portal release preflight
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  release-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          cache: npm
+      - run: npm ci
+      - name: Configure release identity
+        run: |
+          git config user.name "release-preflight"
+          git config user.email "release-preflight@users.noreply.github.com"
+      - name: Exercise ioBroker Developer Portal release command without committing
+        run: npm run release -- patch --dry
