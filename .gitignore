@@ -4,3 +4,5 @@ coverage/
 .env
 
 admin/ui.js
+
+.commitinfo
