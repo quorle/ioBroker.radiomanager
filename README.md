@@ -64,6 +64,9 @@ Run npm install, npm test, npm run lint and npm run test:integration. CI builds 
 
 - State-based control and repository compliance improvements.
 
+
+Earlier release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
+
 ## License
 
 Copyright (c) 2026 quorle <quorle12@gmail.com>

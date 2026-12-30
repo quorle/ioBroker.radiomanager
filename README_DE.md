@@ -59,6 +59,9 @@ npm install, npm test, npm run lint und npm run test:integration ausführen. CI 
 
 - Steuerung über Datenpunkte, Anpassungen an Repository-Vorgaben.
 
+
+Ältere Versionshinweise: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
+
 ## Lizenz
 
 Copyright (c) 2026 quorle <quorle12@gmail.com>
