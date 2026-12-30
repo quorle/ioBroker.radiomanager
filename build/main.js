@@ -61,7 +61,7 @@ class RadioManager extends utils.Adapter {
                 void this.command(id, state.val).catch(e => this.log.error(String(e)));
         });
         this.on('unload', callback => { if (this.timer)
-            clearInterval(this.timer); callback(); });
+            this.clearInterval(this.timer); callback(); });
     }
     async field(id, type, role, write = false) {
         await this.setObjectNotExistsAsync(id, { type: 'state', common: { name: id.split('.').pop(), type, role, read: true, write }, native: {} });
@@ -80,7 +80,7 @@ class RadioManager extends utils.Adapter {
         for (const key of ['currentTitle', 'currentArtist', 'currentAlbum', 'mainArtUrl', 'miniArtUrl', 'currentState', 'providerName'])
             await this.subscribeForeignStatesAsync('alexa2.*.Echo-Devices.*.Player.' + key);
         await this.refresh();
-        this.timer = setInterval(() => void this.refresh().catch(e => this.log.warn(String(e))), 15000);
+        this.timer = this.setInterval(() => void this.refresh().catch(e => this.log.warn(String(e))), 15000);
     }
     async refresh() {
         if (this.busy)

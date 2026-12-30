@@ -47,7 +47,7 @@ Prefix all paths with the actual instance, e.g. radiomanager.0. Write commands w
 Alarm example: `[{"time":"07:00","days":[1,2,3,4,5],"station":"Bayern 3","enabled":true}]`. Times use server local time; Sunday=0. In Blockly use the control-state block (ack=false), not update-state, to submit commands.
 
 ## VIS-2
-Native widgets are planned but **not included in this build**. Planned player, mini-player, favorites, cover, alarm, sleep and multiroom widgets will use native VIS-2 state access, not Simple-API. Until implemented, use existing VIS-2 widgets bound to the states above.
+Use standard visualization widgets bound to the data points above. Custom widgets are not planned.
 
 ## Troubleshooting
 If station search fails, write a search term to catalog.query with ack=false and inspect catalog.results and catalog.error. If this succeeds but the UI fails, investigate browser console, installed UI version and session permissions. Do not disable authentication to work around HTTP 403. If no devices appear, check Alexa2 and TuneIn availability. Check RadioManager logs and CI before reporting issues.
@@ -56,7 +56,16 @@ If station search fails, write a search term to catalog.query with ack=false and
 Radio Browser results are not verified TuneIn IDs; duplicate station names are possible. Multiroom is experimental. Alarms can be missed while offline or repeated after restart. Sleep deadlines are checked on polling. Admin browser integration is not fully verified.
 
 ## Development
-Run npm install, npm test, npm run lint and npm run test:integration. CI builds and verifies the installable package before publishing the release branch. Native VIS-2 reference: https://github.com/ioBroker/ioBroker.vis-2-widgets-react-template
+Run npm install, npm test, npm run lint and npm run test:integration. CI builds and verifies the installable package before publishing the release branch.
+
+## Changelog
+
+### 0.6.1 (Alpha)
+
+- State-based control and repository compliance improvements.
 
 ## License
-MIT — quorle.
+
+Copyright (c) 2026 quorle <quorle12@gmail.com>
+
+MIT — [LICENSE](LICENSE)
