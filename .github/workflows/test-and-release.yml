@@ -61,4 +61,6 @@ jobs:
         with:
           node-version: '24.x'
           build: true
+          # Needed for the FIRST npm publication; later you can switch to npm Trusted Publishing.
+          npm-token: ${{ secrets.NPM_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
