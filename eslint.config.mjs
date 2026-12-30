@@ -1,6 +1,16 @@
-import tseslint from 'typescript-eslint';
+import iobrokerConfig from '@iobroker/eslint-config';
+
 export default [
-    { ignores: ['build/**', 'node_modules/**', 'admin/assets/**'] },
-    ...tseslint.configs.recommended,
-    { files: ['src/**/*.ts'], rules: { '@typescript-eslint/no-namespace': 'off', '@typescript-eslint/no-require-imports': 'off' } }
+  ...iobrokerConfig,
+  {
+    ignores: ['build/**', 'node_modules/**', 'admin/ui.js', 'admin/assets/**', 'dist/**'],
+  },
+  {
+    files: ['src/**/*.ts', 'ui/**/*.tsx', 'test/**/*.ts'],
+    rules: {
+      'jsdoc/require-jsdoc': 'off',
+      '@typescript-eslint/no-namespace': 'off',
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
 ];
