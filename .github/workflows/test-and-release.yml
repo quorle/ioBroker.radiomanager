@@ -21,44 +21,33 @@ jobs:
   check-and-lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: ioBroker/testing-action-check@v2
         with:
-          node-version: '22.x'
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Check all TypeScript projects
-        run: npm run typecheck
-      - name: Lint TypeScript
-        run: npm run lint
-      - name: Build and verify unit tests
-        run: npm test
+          node-version: '24.x'
+          type-checking: true
+          type-checking-command: npm run typecheck
+          lint: true
+          test-command: npm run test:package
 
   adapter-tests:
     needs: [check-and-lint]
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         node-version: ['22.x', '24.x']
+        os: [ubuntu-latest]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: ioBroker/testing-action-adapter@v1
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Run TypeScript unit tests
-        run: npm test
-      - name: Run adapter integration tests
-        run: npm run test:integration
+          os: ${{ matrix.os }}
+          build: true
 
-  # Before enabling automatic npm publication, configure npm Trusted Publishing
-  # for quorle/ioBroker.radiomanager and this exact workflow filename.
-  # Then set the GitHub Actions repository variable
-  # RADIOMANAGER_ENABLE_NPM_PUBLISH to true.
+  # Configure the npm Trusted Publisher after publishing the first
+  # release from your own npm account, then opt in via the repository
+  # Actions variable RADIOMANAGER_ENABLE_NPM_PUBLISH=true.
+  # The exact trusted workflow filename must be test-and-release.yml.
   deploy:
     needs: [check-and-lint, adapter-tests]
     if: |
@@ -67,23 +56,11 @@ jobs:
       vars.RADIOMANAGER_ENABLE_NPM_PUBLISH == 'true'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: ioBroker/testing-action-deploy@v1
         with:
-          node-version: '22.x'
-          registry-url: https://registry.npmjs.org
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Compile TypeScript and bundle the Admin UI
-        run: npm run build
-      - name: Verify installable package contents
-        run: |
-          npm pack --dry-run
-          test -f build/main.js
-          test -f admin/ui.js
-      - name: Publish npm package through trusted publishing
-        run: npm publish --access public --provenance --tag alpha
+          node-version: '24.x'
+          build: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
